@@ -1,11 +1,13 @@
 import { createContext, use, useContext, useEffect, useState, type ReactNode } from 'react'
-import type { User } from '../types/index'
+import type { User, UserProfile } from '../types/index'
 import { authClient } from '../lib/auth';
+import { api } from '../lib/api';
 
 
 interface AuthContextType {
   user : User | null;
   isLoading : boolean;
+  saveProfile : (profile : Omit<UserProfile, 'userId' | 'updatedAt'>) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null)
@@ -20,10 +22,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
                 const response = await authClient.getSession()
                 if (response && response.data?.user){
                     const user = response.data.user
-                    setUser({
-                        ...user,
-                        createdAt: user.createdAt instanceof Date ? user.createdAt.toISOString() : user.createdAt,
-                    })
+                    setUser( user )
                 }
                 else {                   
                      setUser(null)
@@ -35,14 +34,25 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
                 setIsLoading(false)
             }}
             fetchUserFromNeon();
-        }, [])
-       return <AuthContext.Provider value={{ user, isLoading }}>{children}</AuthContext.Provider>
+        }, []) 
+
+
+        async function saveProfile ( profile : Omit<UserProfile, 'userId' | 'updatedAt'>) {
+            if (!user){
+                throw new Error("User must be authenticated to save Profile")
+            }
+
+            await api.saveProfile(user.id, profile)
+        }
+
+       return <AuthContext.Provider value={{ user, isLoading, saveProfile }}>{children}</AuthContext.Provider>
 }
+
 
 export const useAuth = () => {
     const context = useContext(AuthContext);
     if (!context) {
         throw new Error('useAuth must be used within an AuthProvider');
     }
-    return { user: context.user, isLoading: context.isLoading };
+    return { user: context.user, isLoading: context.isLoading, saveProfile : context.saveProfile };
 }

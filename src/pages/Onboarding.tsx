@@ -1,4 +1,4 @@
-import React from 'react'
+import { useState } from "react";
 import { useAuth } from '../context/AuthContext';
 import { RedirectToSignIn, SignedIn } from '@neondatabase/neon-js/auth/react';
 import { Card } from '../components/ui/Card';
@@ -6,6 +6,7 @@ import { Select } from '../components/ui/Select';
 import { Textarea } from '../components/ui/TextArea';
 import { Button } from '../components/ui/Button';
 import { ArrowRight } from 'lucide-react';
+import { useNavigate } from "react-router-dom";
 
 const goalOptions = [
   { value: 'weightLoss', label: 'Lose Weight' },
@@ -50,8 +51,10 @@ const spliltOptions = [
 ];
 
 const Onboarding = () => {
-  const { user} = useAuth();
-
+  const { user, saveProfile } = useAuth();
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
+  
   const [formData, setFormData] = React.useState({
     goal: '',
     experience: '',
@@ -68,8 +71,28 @@ const Onboarding = () => {
   
   async function handleQuestionnire(e: React.SubmitEvent) {
     e.preventDefault();
-    
+    const profile: Omit<UserProfile, "userId" | "updatedAt"> = {
+    goal: formData.goal as UserProfile["goal"],
+    experience: formData.experience as UserProfile["experience"],
+    days: parseInt(formData.days),
+    sessionLength: parseInt(formData.sessionLength),
+    equipment: formData.equipment as UserProfile["equipment"],
+    injuries: formData.injuries || undefined,
+    split: formData.split as UserProfile["split"],  
+  };
+  
+  try {
+      await saveProfile(profile);
+      setIsGenerating(true);
+      await generatePlan();
+      navigate("/profile");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to save profile");
+    } finally {
+      setIsGenerating(false);
   }
+  }
+
   if (!user ) {
     return <RedirectToSignIn/>;
   }
