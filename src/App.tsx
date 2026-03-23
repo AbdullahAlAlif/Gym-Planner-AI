@@ -6,10 +6,14 @@ import  Account from './pages/Account';
 import Profile from './pages/Profile';
 import  Onboarding from './pages/Onboarding';
 import Navbar from './components/layout/Navbar';
-
+import { NeonAuthUIProvider } from '@neondatabase/neon-js/auth/react';
+import { authClient } from './lib/auth';
+import AuthProvider from './context/AuthContext';
 
 const App = () => {
-  return <BrowserRouter> 
+  return <NeonAuthUIProvider authClient={authClient}>
+   <AuthProvider> 
+   <BrowserRouter> 
       <div className='min-h-screen flex flex-col'>
         <Navbar />
         <main className='flex-1'>
@@ -23,7 +27,9 @@ const App = () => {
           </Routes>
         </main>
       </div>
-  </BrowserRouter>;
+  </BrowserRouter>
+  </AuthProvider>
+  </NeonAuthUIProvider>;
 }
 
 export default App

@@ -1,9 +1,12 @@
 import { Dumbbell,} from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button } from '../ui/Button'
+import { useAuth } from '../../context/AuthContext';
+
 
 
 const Navbar = () => {
+  const user = useAuth();
   return (
     <header className='sticky top-0 right-0 left-0 z-50 border-b border-[var(--color-border)] bg-[var(--color-background)]/80 backdrop-blur-md'>
       <div className='max-w-6xl mx-auto px-6 h-16 flex items-center justify-between '>
@@ -13,11 +16,23 @@ const Navbar = () => {
         </Link>
 
         <nav className='flex items-center gap-5 '>
-            <>  
-              <Link to="/auth/sign-in" >
-                <Button> Sign IN</Button>
+          {user ? (
+            <>
+              <Link to="/profile" >
+                  <Button size="sm" variant='ghost'> My Plan </Button>
               </Link>
             </>
+            ):(
+               <>  
+              <Link to="/auth/sign-in" >
+                <Button size="sm" variant='ghost'> Sign In</Button>
+              </Link>
+              <Link to="/auth/sign-up" >
+                <Button size="sm"> Sign Up</Button>
+              </Link>
+            </>
+            )}
+           
         </nav>
       </div>
     </header>
