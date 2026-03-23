@@ -11,7 +11,7 @@ import { authClient } from './lib/auth';
 import AuthProvider from './context/AuthContext';
 
 const App = () => {
-  return <NeonAuthUIProvider authClient={authClient}>
+  return <NeonAuthUIProvider authClient={authClient} defaultTheme='dark'>
    <AuthProvider> 
    <BrowserRouter> 
       <div className='min-h-screen flex flex-col'>

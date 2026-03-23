@@ -5,12 +5,14 @@ import { authClient } from '../lib/auth';
 
 interface AuthContextType {
   user : User | null;
+  isLoading : boolean;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null)
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
         const [user, setUser] = useState<any>(null)
+        const [isLoading, setIsLoading] = useState(true)
 
         useEffect(() => {
             const fetchUserFromNeon = async () => {
@@ -29,10 +31,12 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
             } catch (error) {
                 console.error('Error fetching user from Neon:', error)
                 setUser(null)
+            } finally {
+                setIsLoading(false)
             }}
             fetchUserFromNeon();
         }, [])
-       return <AuthContext.Provider value={{ user }}>{children}</AuthContext.Provider>
+       return <AuthContext.Provider value={{ user, isLoading }}>{children}</AuthContext.Provider>
 }
 
 export const useAuth = () => {
@@ -40,5 +44,5 @@ export const useAuth = () => {
     if (!context) {
         throw new Error('useAuth must be used within an AuthProvider');
     }
-    return context.user;
+    return { user: context.user, isLoading: context.isLoading };
 }
