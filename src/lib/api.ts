@@ -2,28 +2,38 @@ import type { UserProfile } from "../types";
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
 
 async function post(path: string, body: object) {
+  console.log(`[API POST] ${path}:`, body);
+  
   const res = await fetch(`${BASE_URL}/api${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
+    credentials: 'include',
   });
 
-  if (!res.ok)
+  const responseData = await res.json().catch(() => ({}));
+  
+  if (!res.ok) {
+    console.error(`[API ERROR] ${path}:`, res.status, responseData);
     throw new Error(
-      (await res.json().catch(() => ({}))).error || "Request failed",
+      responseData.error || responseData.message || "Request failed",
     );
+  }
 
-  return res.json();
+  return responseData;
 }
 
 async function get(path: string) {
-  const res = await fetch(`${BASE_URL}/api${path}`);
+  const res = await fetch(`${BASE_URL}/api${path}`, {
+    credentials: 'include', // Send cookies for auth
+  });
   if (!res.ok)
     throw new Error(
       (await res.json().catch(() => ({}))).error || "Request failed",
     );
   return res.json();
 }
+
 export const api = {
   saveProfile: (
     userId: string,

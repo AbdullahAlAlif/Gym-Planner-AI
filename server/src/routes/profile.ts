@@ -5,7 +5,7 @@ export const profileRouter = Router();
 
 profileRouter.post('/', async (req: Request, res: Response) => {
   try {
-    const {userId, ...profileData} = req.body;
+    const {userId, ...profile} = req.body;
     if (!userId) {
       return res.status(400).json({ message: 'User ID is required' });
     }
@@ -17,7 +17,7 @@ profileRouter.post('/', async (req: Request, res: Response) => {
             equipment,
             split,
             injuries,
-        } = profileData;
+        } = profile;
 
     if  (!goal || !experience || !days || !sessionLength || !equipment || !split) {
             return res.status(400).json({ message: 'Missing required fields' });
