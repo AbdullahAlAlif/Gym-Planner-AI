@@ -13,7 +13,7 @@ const Navbar = () => {
       <div className='max-w-6xl mx-auto px-6 h-16 flex items-center justify-between '>
         <Link to="/" className='flex items-center gap-2 font-bold text-lg text-[var(--color-foreground)]'>
           <Dumbbell className='w-6 h-6 text-[var(--color-accent)]' />
-          <span>Gym Planer</span>
+          <span>Gym Planer AI</span>
         </Link>
 
         <nav className='flex items-center gap-5 '>
